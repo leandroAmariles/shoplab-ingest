@@ -51,3 +51,8 @@ uv run python -m app.openapi_export       # regenerar openapi.json tras cambiar 
 
 `tests/test_openapi_contract.py` falla si `openapi.json` no coincide con el servicio, y la prueba de contrato del
 backend (`IngestContractTests`) falla si el cliente de `retrieval` no coincide con `openapi.json`.
+
+## Versiones
+
+release-please publica las versiones a partir de los títulos de los PR fusionados; la primera es la `1.0.0`. No edites
+a mano `CHANGELOG.md` ni la versión del proyecto.
