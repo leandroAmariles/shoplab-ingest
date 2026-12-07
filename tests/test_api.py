@@ -16,8 +16,7 @@ MARKDOWN = (
 @pytest.fixture
 def client():
     app = create_app()
-    app.dependency_overrides[get_settings] = lambda: Settings(chunk_size=200, chunk_overlap=20,
-                                                              max_document_bytes=4096)
+    app.dependency_overrides[get_settings] = lambda: Settings(chunk_size=200, chunk_overlap=20, max_document_bytes=4096)
     return TestClient(app)
 
 
@@ -32,7 +31,9 @@ def test_a_markdown_document_comes_back_as_chunks_with_metadata(client):
     body = response.json()
     assert body["document"] == {"name": "politica.md", "title": "Política de devoluciones", "format": "markdown"}
     assert [chunk["metadata"]["section"] for chunk in body["chunks"]] == [
-        "Política de devoluciones", "Política de devoluciones > Plazos"]
+        "Política de devoluciones",
+        "Política de devoluciones > Plazos",
+    ]
     assert all(chunk["metadata"]["document"] == "politica.md" for chunk in body["chunks"])
     assert "treinta días" in body["chunks"][1]["text"]
 
@@ -95,14 +96,20 @@ def test_a_protected_pdf_is_rejected(client):
 
 
 def test_an_oversized_upload_is_rejected_before_its_body_is_read(client):
-    response = client.post("/ingest", content=b"x" * 80_000,
-                           headers={"content-type": "multipart/form-data; boundary=x"})
+    response = client.post("/ingest", content=b"x" * 80_000, headers={"content-type": "multipart/form-data; boundary=x"})
 
     assert (response.status_code, response.json()["code"]) == (413, "DOCUMENT_TOO_LARGE")
 
 
-@pytest.mark.parametrize("fields", [{"chunk_size": "200", "chunk_overlap": "200"}, {"chunk_size": "50"},
-                                    {"chunk_overlap": "-1"}, {"chunk_size": "abc"}])
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"chunk_size": "200", "chunk_overlap": "200"},
+        {"chunk_size": "50"},
+        {"chunk_overlap": "-1"},
+        {"chunk_size": "abc"},
+    ],
+)
 def test_an_invalid_chunking_configuration_is_rejected(client, fields):
     response = post(client, "politica.md", MARKDOWN, **fields)
 

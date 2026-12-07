@@ -29,8 +29,7 @@ def create_app() -> FastAPI:
     app.include_router(router)
 
     @app.middleware("http")
-    async def correlate_and_measure(request: Request,
-                                    call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+    async def correlate_and_measure(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         token = request_id.set(request.headers.get(REQUEST_ID_HEADER) or uuid.uuid4().hex)
         started = time.perf_counter()
         try:

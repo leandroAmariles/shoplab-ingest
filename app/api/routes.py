@@ -17,22 +17,34 @@ router = APIRouter()
 _ERRORS = {
     413: {"model": ErrorResponse, "description": "The document is larger than INGEST_MAX_DOCUMENT_BYTES"},
     415: {"model": ErrorResponse, "description": "Only .pdf and .md documents are supported"},
-    422: {"model": ErrorResponse, "description": "Empty, corrupt or protected document, no extractable text, "
-                                                  "or an invalid chunking configuration"},
+    422: {
+        "model": ErrorResponse,
+        "description": "Empty, corrupt or protected document, no extractable text, or an invalid chunking configuration",
+    },
     500: {"model": ErrorResponse, "description": "Unexpected failure"},
 }
 
 
-@router.post("/ingest", operation_id="ingestDocument", response_model=IngestResponse, responses=_ERRORS,
-             summary="Parses a document and returns its chunks with metadata; nothing is stored")
+@router.post(
+    "/ingest",
+    operation_id="ingestDocument",
+    response_model=IngestResponse,
+    responses=_ERRORS,
+    summary="Parses a document and returns its chunks with metadata; nothing is stored",
+)
 def ingest(
-    file: Annotated[UploadFile, File(description="PDF (.pdf) or UTF-8 Markdown (.md); its base file name is the "
-                                                  "reference of the document.")],
+    file: Annotated[
+        UploadFile,
+        File(description="PDF (.pdf) or UTF-8 Markdown (.md); its base file name is the reference of the document."),
+    ],
     settings: Annotated[Settings, Depends(get_settings)],
-    chunk_size: Annotated[int | None, Form(description="Replaces INGEST_CHUNK_SIZE for this request only "
-                                                       "(at least 100).")] = None,
-    chunk_overlap: Annotated[int | None, Form(description="Replaces INGEST_CHUNK_OVERLAP for this request only; it "
-                                                          "must be smaller than chunk_size.")] = None,
+    chunk_size: Annotated[
+        int | None, Form(description="Replaces INGEST_CHUNK_SIZE for this request only (at least 100).")
+    ] = None,
+    chunk_overlap: Annotated[
+        int | None,
+        Form(description="Replaces INGEST_CHUNK_OVERLAP for this request only; it must be smaller than chunk_size."),
+    ] = None,
 ) -> IngestResponse:
     defaults = settings.chunking()
     config = ChunkingConfig(
@@ -41,16 +53,29 @@ def ingest(
     )
     content = file.file.read()
     result = ingest_document(file.filename, content, config, settings.max_document_bytes)
-    LOG.info("document ingested", extra={"fields": {"document": result.name, "format": result.format,
-                                                    "chunks": len(result.chunks), "bytes": len(content)}})
-    return IngestResponse.model_validate({
-        "document": {"name": result.name, "title": result.title, "format": result.format},
-        "chunks": [
-            {"text": chunk.text,
-             "metadata": {"document": chunk.document, "section": chunk.section, "position": chunk.position}}
-            for chunk in result.chunks
-        ],
-    })
+    LOG.info(
+        "document ingested",
+        extra={
+            "fields": {
+                "document": result.name,
+                "format": result.format,
+                "chunks": len(result.chunks),
+                "bytes": len(content),
+            }
+        },
+    )
+    return IngestResponse.model_validate(
+        {
+            "document": {"name": result.name, "title": result.title, "format": result.format},
+            "chunks": [
+                {
+                    "text": chunk.text,
+                    "metadata": {"document": chunk.document, "section": chunk.section, "position": chunk.position},
+                }
+                for chunk in result.chunks
+            ],
+        }
+    )
 
 
 @router.get("/health", operation_id="health", response_model=HealthResponse, summary="Liveness and readiness probe")

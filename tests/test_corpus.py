@@ -12,8 +12,9 @@ from tests.pdf_factory import build_pdf_pages
 KB = Path(__file__).resolve().parents[2] / "data" / "kb"
 CONFIG = ChunkingConfig(chunk_size=1000, chunk_overlap=100)
 LIMIT = 10 * 1024 * 1024
-DOCUMENTS = sorted(path for path in KB.glob("*") if path.suffix in {".md", ".pdf"}
-                   and path.name not in {"INDEX.md", "REVIEW.md"})
+DOCUMENTS = sorted(
+    path for path in KB.glob("*") if path.suffix in {".md", ".pdf"} and path.name not in {"INDEX.md", "REVIEW.md"}
+)
 
 
 def test_the_corpus_is_there():
@@ -40,7 +41,8 @@ def test_no_markdown_chunk_mixes_two_sections(path):
         if chunk.section and (previous is None or previous.section != chunk.section):
             # The first chunk of a section starts with its own heading: nothing is carried over from the previous one.
             assert chunk.text.startswith(chunk.section.split(" > ")[-1]), (
-                f"{path.name}: the chunk {chunk.position} of '{chunk.section}' does not start with its heading")
+                f"{path.name}: the chunk {chunk.position} of '{chunk.section}' does not start with its heading"
+            )
 
 
 def test_a_twenty_page_pdf_is_ingested_in_under_five_seconds():
