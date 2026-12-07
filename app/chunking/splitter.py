@@ -11,14 +11,16 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _LEVELS = ((re.compile(r"\n"), "\n"), (_SENTENCE_END, " "), (re.compile(r" +"), " "))
 
 
-def split_sections(sections: list[ParsedSection] | tuple[ParsedSection, ...], config: ChunkingConfig,
-                   document: str) -> list[Chunk]:
+def split_sections(
+    sections: list[ParsedSection] | tuple[ParsedSection, ...], config: ChunkingConfig, document: str
+) -> list[Chunk]:
     """Chunks of every section in document order, with consecutive positions from 0."""
     chunks: list[Chunk] = []
     for section in sections:
         for text in _split_section(section, config):
-            chunks.append(Chunk(text=text, document=document, section=SECTION_SEPARATOR.join(section.path),
-                                position=len(chunks)))
+            chunks.append(
+                Chunk(text=text, document=document, section=SECTION_SEPARATOR.join(section.path), position=len(chunks))
+            )
     return chunks
 
 
@@ -70,7 +72,7 @@ def _fit(text: str, limit: int, level: int = 0) -> list[str]:
     if len(text) <= limit:
         return [text]
     if level == len(_LEVELS):
-        pieces = [text[start:start + limit] for start in range(0, len(text), limit)]
+        pieces = [text[start : start + limit] for start in range(0, len(text), limit)]
         return [piece for piece in pieces if piece.strip()]
     pattern, joiner = _LEVELS[level]
     parts = [part.strip() for part in pattern.split(text) if part.strip()]

@@ -68,9 +68,7 @@ def test_a_chunk_never_mixes_two_sections():
 
 
 def test_positions_are_consecutive_from_zero_across_sections():
-    chunks = split_sections(
-        [section(["A"], sentence_block(20)), section(["B"], sentence_block(20))], CONFIG, "doc.md"
-    )
+    chunks = split_sections([section(["A"], sentence_block(20)), section(["B"], sentence_block(20))], CONFIG, "doc.md")
 
     assert [chunk.position for chunk in chunks] == list(range(len(chunks)))
 

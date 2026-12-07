@@ -64,7 +64,7 @@ def parse_markdown(text: str) -> ParsedDocument:
 def _source(lines: list[str], line_map: list[int] | None) -> str:
     if not line_map:
         return ""
-    return "\n".join(lines[line_map[0]:line_map[1]]).strip()
+    return "\n".join(lines[line_map[0] : line_map[1]]).strip()
 
 
 def _after_close(tokens: list, opening: int) -> int:

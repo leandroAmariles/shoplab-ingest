@@ -18,12 +18,14 @@ def paths(parsed):
 
 
 def test_headings_of_different_sizes_build_the_section_path():
-    content = build_pdf([
-        ("Política de devoluciones", 20),
-        (PARAGRAPH, 11),
-        ("Plazos", 15),
-        ("Tienes treinta días para devolver el producto.", 11),
-    ])
+    content = build_pdf(
+        [
+            ("Política de devoluciones", 20),
+            (PARAGRAPH, 11),
+            ("Plazos", 15),
+            ("Tienes treinta días para devolver el producto.", 11),
+        ]
+    )
 
     parsed = parse_pdf(content)
 
@@ -68,10 +70,12 @@ def test_a_line_that_is_only_a_page_number_is_dropped():
 
 
 def test_the_reading_order_across_pages_is_kept():
-    content = build_pdf_pages([
-        [("Primera", 15), ("Texto de la primera página con contenido suficiente para ser cuerpo.", 11)],
-        [("Segunda", 15), ("Texto de la segunda página con contenido suficiente para ser cuerpo.", 11)],
-    ])
+    content = build_pdf_pages(
+        [
+            [("Primera", 15), ("Texto de la primera página con contenido suficiente para ser cuerpo.", 11)],
+            [("Segunda", 15), ("Texto de la segunda página con contenido suficiente para ser cuerpo.", 11)],
+        ]
+    )
 
     assert paths(parse_pdf(content)) == [("Primera",), ("Segunda",)]
 

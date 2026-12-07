@@ -90,8 +90,13 @@ def _sections(lines: list[_Line]) -> ParsedDocument:
 
     for line in lines:
         if _is_heading(line, body_size):
-            if pending_heading and pending_heading[0] == line.size and previous is not None \
-                    and previous.page == line.page and _is_heading(previous, body_size):
+            if (
+                pending_heading
+                and pending_heading[0] == line.size
+                and previous is not None
+                and previous.page == line.page
+                and _is_heading(previous, body_size)
+            ):
                 pending_heading[1].append(line.text)
             else:
                 if pending_heading:

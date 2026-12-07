@@ -10,8 +10,11 @@ ErrorCode = Literal[ERROR_CODES]  # type: ignore[valid-type]
 
 CHUNK_EXAMPLE = {
     "text": "Plazos\n\nTienes 30 días para devolver un producto.",
-    "metadata": {"document": "returns-01-return-policy.md", "section": "Política de devoluciones > Plazos",
-                 "position": 0},
+    "metadata": {
+        "document": "returns-01-return-policy.md",
+        "section": "Política de devoluciones > Plazos",
+        "position": 0,
+    },
 }
 
 
@@ -40,8 +43,11 @@ class IngestResponse(BaseModel):
         "json_schema_extra": {
             "examples": [
                 {
-                    "document": {"name": "returns-01-return-policy.md", "title": "Política de devoluciones",
-                                 "format": "markdown"},
+                    "document": {
+                        "name": "returns-01-return-policy.md",
+                        "title": "Política de devoluciones",
+                        "format": "markdown",
+                    },
                     "chunks": [CHUNK_EXAMPLE],
                 }
             ]
